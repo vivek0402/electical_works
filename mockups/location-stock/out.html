@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stock OUT · SVKML</title>
+  <link rel="stylesheet" href="../../static/vendor/tabler.min.css">
+  <link rel="stylesheet" href="../../static/vendor/tom-select.bootstrap5.min.css">
+  <link rel="stylesheet" href="../../static/vendor/tabler-vendors.min.css">
+  <link rel="stylesheet" href="../../static/vendor/tabler-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+<link rel="stylesheet" href="mock.css"></head>
+<body data-mock="out">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="b-top d-print-none">
+  <div class="b-bar">
+    <a href="/" class="b-brand"><span class="brand-mark"><i class="ti ti-bulb" aria-hidden="true"></i></span>SVKML <span class="brand-sub">Service</span></a>
+    <nav class="b-nav" aria-label="Main">
+      <span class="b-pill"><a class="b-pill-link" href="/">Home</a>
+        
+        </span><span class="b-pill on"><a class="b-pill-link" href="/stock/" aria-current="page">Stock</a>
+        
+        </span><span class="b-pill"><a class="b-pill-link" href="/complaints/">Complaints</a>
+        <a class="b-count-link" href="/complaints/list/"><span class="badge nav-badge" title="Open complaints">20<span class="visually-hidden"> open</span></span></a>
+        </span><span class="b-pill"><a class="b-pill-link" href="/defectives/">Defectives</a>
+        
+        <a class="b-count-link" href="/defectives/pieces/?status=IN_STORE"><span class="badge nav-badge" title="Pieces in store, not yet in a batch">45<span class="visually-hidden"> in store, not yet in a batch</span></span></a></span><span class="b-pill"><a class="b-pill-link" href="/items/">Setup</a>
+        
+        </span>
+    </nav>
+    <div class="global-search">
+      <div class="input-icon"><span class="input-icon-addon"><i class="ti ti-search" aria-hidden="true"></i></span>
+        <input id="gsearch" type="search" class="form-control" placeholder="Search items, entries, complaints, sites, tags…" autocomplete="off" aria-label="Search" role="combobox" aria-controls="gresults" aria-autocomplete="list" aria-expanded="false" data-url="/search/"></div>
+      <div id="gresults" class="dropdown-menu gresults" role="listbox" aria-label="Search results"></div>
+      <div id="gstatus" class="visually-hidden" aria-live="polite"></div>
+    </div>
+    <div class="b-right">
+      <a href="/low-stock/" class="b-icon-link position-relative" title="Low stock" aria-label="Low stock"><i class="ti ti-bell" aria-hidden="true"></i><span class="bell-count">6</span></a>
+      <div class="dropdown">
+        <a href="#" class="b-user" data-bs-toggle="dropdown" aria-label="User menu" aria-expanded="false" role="button">
+          <span class="b-avatar">OF</span><span class="b-user-name">Office</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end">
+          <div class="dropdown-header">Office staff</div>
+          
+          <form method="post" action="/logout/"><button class="dropdown-item" type="submit"><i class="ti ti-logout"></i>Logout</button></form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="b-hero page-header">
+    <div class="b-hero-text">
+      <a class="b-back" href="/stock/"><i class="ti ti-chevron-left" aria-hidden="true"></i>Current stock</a>
+      <div class="page-pretitle"></div>
+      <h2 class="page-title">Stock OUT</h2>
+      <p class="b-context">Material given out from a location.</p>
+    </div>
+    <div class="b-actions d-print-none">
+      
+      
+    </div>
+    
+  </div>
+</div>
+<main class="b-body" id="main">
+  
+  
+<form method="post" id="entry-form" novalidate data-mode="out" class="b-form"><input type="hidden" name="entry_token" value="179004a9a8d84d1984699a1d086b9602">
+  <div class="b-steps">
+    <section class="card b-card"><h2><span class="stepn">1</span>Who it goes to</h2>
+      <div class="b-grid">
+      <div class="fld wide"><span class="form-label required" id="subtype-label">Issued to</span><div><div class="form-selectgroup" role="radiogroup" aria-labelledby="subtype-label">
+        <label class="form-selectgroup-item">
+          <input type="radio" name="subtype" value="SITE" class="form-selectgroup-input" checked>
+          <span class="form-selectgroup-label"><i class="ti ti-building-factory-2" aria-hidden="true"></i> Site / customer</span></label><label class="form-selectgroup-item">
+          <input type="radio" name="subtype" value="TECH" class="form-selectgroup-input">
+          <span class="form-selectgroup-label"><i class="ti ti-user-cog" aria-hidden="true"></i> Technician</span></label><label class="form-selectgroup-item">
+          <input type="radio" name="subtype" value="OTHER" class="form-selectgroup-input">
+          <span class="form-selectgroup-label"><i class="ti ti-user" aria-hidden="true"></i> Other</span></label></div></div></div>
+      
+        <div class="fld"><label class="form-label required" for="id_party" id="party-label">Site / customer</label><input type="text" name="party" list="parties" placeholder="e.g. GMR Airport, Vizag" maxlength="120" class="form-control" id="id_party"></div>
+        <div class="fld"><label class="form-label" for="id_ref">Job / reference no.</label><input type="text" name="ref" placeholder="Optional" maxlength="60" class="form-control" id="id_ref"></div>
+      
+      <div class="fld"><label class="form-label required" for="id_entry_date">Date</label><input type="date" name="entry_date" value="2026-12-03" class="form-control" max="2026-12-03" required id="id_entry_date"></div>
+      </div></section>
+    <section class="card b-card"><h2><span class="stepn">2</span>Where it comes from</h2>
+      <div class="b-grid">
+      
+        <div class="fld"><label class="form-label required" for="id_location">From location</label><select name="location" class="form-select" required id="id_location">
+  <option value="" selected>Choose…</option>
+
+  <option value="4">Kartika Class</option>
+
+  <option value="2">Svkml</option>
+
+  <option value="3">TV Shop</option>
+
+  <option value="1">Vizag Office</option>
+
+</select><span class="hint">Required.</span></div>
+      
+      <div class="fld wide2"><label class="form-label" for="id_note">Remarks</label><textarea name="note" cols="40" rows="1" placeholder="Optional" class="form-control" id="id_note">
+</textarea></div>
+      </div></section>
+    <section class="card b-card"><h2><span class="stepn">3</span>What was issued</h2>
+      <div class="lines-wrap"><table class="table table-vcenter lines-table mb-0"><thead><tr><th class="w-1">#</th><th>Item</th>
+      <th>Available</th><th>Quantity</th><th></th></tr></thead>
+      <tbody id="lines"></tbody></table></div>
+      <button type="button" class="add" id="add-line"><i class="ti ti-plus" aria-hidden="true"></i> Add another item</button>
+      <p id="lines-summary" class="cap" style="margin:12px 0 0"></p></section>
+    <div id="form-error" tabindex="-1" aria-live="polite"></div>
+  </div>
+  <aside class="card b-card b-summary" aria-label="Summary"><h2>Summary</h2>
+    <dl>
+      <div><dt>Items</dt><dd class="total" id="sum-items">0</dd></div>
+      <div><dt>Quantity</dt><dd class="total" id="sum-qty">0</dd></div>
+      
+        <div><dt>To</dt><dd id="sum-who" class="need" data-need="Enter who it goes to">Enter who it goes to</dd></div>
+        <div><dt>From</dt><dd id="sum-where" class="need" data-need="Choose a location">Choose a location</dd></div>
+      
+      <div><dt>Date</dt><dd id="sum-date" data-need="Choose a date"></dd></div>
+    </dl>
+    <button type="submit" class="btn btn-out">Save Stock OUT</button>
+    <a href="/stock/" class="cancel">Cancel</a>
+    <p class="cap" style="margin-top:14px">Nothing is saved until you press Save.</p>
+  </aside>
+</form>
+<datalist id="parties"></datalist>
+
+<script id="items-data" type="application/json">[{"id": 10, "code": "15WATT (190MA)", "type": "Driver", "desc": "LED driver 15W 190mA (generic)", "cat": "", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["15WATT DRIVERS"], "keys": "15WATT190MA 15WATTDR1VERS"}, {"id": 11, "code": "18WATT DRIVERS", "type": "Driver", "desc": "LED driver 18W (generic)", "cat": "", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "18WATTDR1VERS"}, {"id": 21, "code": "BULKHEAD 12W", "type": "Complete fitting", "desc": "Bulkhead fitting 12W", "cat": "", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["BULCK HEAD"], "keys": "BULKHEAD12W BULCKHEAD"}, {"id": 28, "code": "CABLE TIE 200MM", "type": "Accessory", "desc": "Cable ties 200mm (pack of 100)", "cat": "", "company": "Lakshmi Traders", "unit": "PKT", "aliases": [], "keys": "CABLET1E200MM"}, {"id": 12, "code": "EIO6006", "type": "PCB / LED module", "desc": "LED module", "cat": "LD80-171-XXX-60-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "E106006 LD80171XXX60XX"}, {"id": 14, "code": "EIO8437", "type": "PCB / LED module", "desc": "LED module", "cat": "LD81-171-XXX-60-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["EI08437"], "keys": "E108437 E108437 LD81171XXX60XX"}, {"id": 13, "code": "EIO9326", "type": "PCB / LED module", "desc": "LED module", "cat": "LL20-111-XXX-65AL", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "E109326 LL20111XXX65AL"}, {"id": 16, "code": "FTS-KC-60-57K", "type": "PCB / LED module", "desc": "LED PCB 5700K", "cat": "LF20-102-060-57-G3", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "FTSKC6057K LF201026057G3"}, {"id": 30, "code": "FX-MODSW-6A", "type": "Switch", "desc": "Modular switch 6A", "cat": "", "company": "Finolex Cables", "unit": "NOS", "aliases": [], "keys": "FXM0DSW6A"}, {"id": 29, "code": "HV-BATTEN-20W", "type": "Complete fitting", "desc": "LED batten 20W", "cat": "", "company": "Havells", "unit": "NOS", "aliases": [], "keys": "HVBATTEN20W"}, {"id": 24, "code": "ISENSE 8BUTTON SWITCH", "type": "Switch", "desc": "iSense 8-button switch", "cat": "", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "1SENSE8BUTT0NSW1TCH"}, {"id": 22, "code": "LENS", "type": "Lens", "desc": "Lens (generic)", "cat": "", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LENS"}, {"id": 20, "code": "LF20-102-060-57-G3", "type": "Complete fitting", "desc": "Flood light 102W", "cat": "LF20-102-060-57-G3", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LF201026057G3 LF201026057G3"}, {"id": 18, "code": "LF40-192-060-57-HE", "type": "Complete fitting", "desc": "Flood light 192W", "cat": "LF40-192-060-57-HE", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LF401926057HE LF401926057HE"}, {"id": 7, "code": "LG26-048-0720", "type": "Driver", "desc": "LED driver 48W 720mA", "cat": "LD80-171-XXX-60-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["LG26-048-720"], "keys": "LG2648720 LG2648720 LD80171XXX60XX"}, {"id": 6, "code": "LG30-018-054-0300", "type": "Driver", "desc": "LED driver 18W 300mA", "cat": "LL20-111-XXX-65AL", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["LG30-018-054-300"], "keys": "LG301854300 LG301854300 LL20111XXX65AL"}, {"id": 8, "code": "LG66-036-036-900S", "type": "Driver", "desc": "LED driver 36W 900mA", "cat": "LR08-132-XXX-57-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LG663636900S LR08132XXX57XX"}, {"id": 9, "code": "LG66-040-078-480IT", "type": "Driver", "desc": "LED driver 40W 480mA", "cat": "LW07-141-XXX57G1", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LG6640784801T LW07141XXX57G1"}, {"id": 4, "code": "LG75-150-215-70E", "type": "Driver", "desc": "LED driver 150W", "cat": "LR40-272-060-7-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LG7515021570E LR40272607XX"}, {"id": 2, "code": "LG76-150-700FH", "type": "Driver", "desc": "LED driver 150W 700mA (FH)", "cat": "LR22-781-XXX-57-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LG76150700FH LR22781XXX57XX"}, {"id": 3, "code": "LG76-200-700F", "type": "Driver", "desc": "LED driver 200W 700mA", "cat": "LF40-502-060-57-HE2", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LG76200700F LF405026057HE2"}, {"id": 1, "code": "LG78-150-700", "type": "Driver", "desc": "LED driver 150W 700mA", "cat": "LF40-192-060-57-HE", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["EDC-150-S105SV-3007"], "keys": "LG78150700 EDC150S105SV3007 LF401926057HE"}, {"id": 5, "code": "LG83-072-103-0700", "type": "Driver", "desc": "LED driver 72W 700mA", "cat": "LF20-102-060-57-G3", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LG8372103700 LF201026057G3"}, {"id": 17, "code": "LH21-200-180-30S6P", "type": "PCB / LED module", "desc": "LED module 6P", "cat": "LR40-272-060-7-XX", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "LH2120018030S6P LR40272607XX"}, {"id": 19, "code": "LL20-111-XXX-65-NE3", "type": "Complete fitting", "desc": "Linear fitting", "cat": "LL20-111-XXX-65-NE3", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["LL20-111-XXX-65NE3"], "keys": "LL20111XXX65NE3 LL20111XXX65NE3 LL20111XXX65NE3"}, {"id": 27, "code": "MCB 16A SP", "type": "Accessory", "desc": "MCB 16A single pole", "cat": "", "company": "Havells", "unit": "NOS", "aliases": [], "keys": "MCB16ASP"}, {"id": 31, "code": "SSE-DRV-24W", "type": "Driver", "desc": "LED driver 24W 500mA", "cat": "", "company": "Sri Sai Electricals", "unit": "NOS", "aliases": [], "keys": "SSEDRV24W"}, {"id": 23, "code": "WCS-IS-DA4", "type": "Controller", "desc": "iSense DALI controller", "cat": "", "company": "Wipro Lighting", "unit": "NOS", "aliases": ["ISENSE DALI CONTROLLER"], "keys": "WCS1SDA4 1SENSEDAL1C0NTR0LLER"}, {"id": 25, "code": "WIRE 1.5 SQMM", "type": "Wire / cable", "desc": "Copper wire 1.5 sq.mm", "cat": "", "company": "Finolex Cables", "unit": "MTR", "aliases": [], "keys": "W1RE15SQMM"}, {"id": 26, "code": "WIRE 2.5 SQMM", "type": "Wire / cable", "desc": "Copper wire 2.5 sq.mm", "cat": "", "company": "Finolex Cables", "unit": "MTR", "aliases": [], "keys": "W1RE25SQMM"}, {"id": 15, "code": "WPWG-5050-15SIP", "type": "PCB / LED module", "desc": "LED strip PCB", "cat": "LL20-281-XXX-65AL1", "company": "Wipro Lighting", "unit": "NOS", "aliases": [], "keys": "WPWG505015S1P LL20281XXX65AL1"}]</script><script id="balances-data" type="application/json">{"7-2": 51, "13-2": 12, "11-1": 9, "2-1": 7, "18-1": 32, "19-1": 34, "25-4": 50, "6-1": 17, "4-5": 2, "17-5": 1, "12-5": 2, "9-1": 58, "21-1": 21, "24-1": 40, "23-5": 1, "7-5": 2, "1-1": 46, "1-5": 2, "6-5": 6, "15-5": 3, "16-1": 225, "2-5": 2, "10-4": 211, "23-1": 18, "8-5": 2, "16-5": 4, "8-1": 1, "17-1": 12, "10-1": 23, "10-5": 1, "22-2": 1, "5-1": 18, "5-5": 2, "3-1": 59, "13-5": 3, "31-1": 6, "31-5": 4, "14-1": 23, "14-5": 1, "27-5": 2, "12-3": 1, "30-1": 9, "30-5": 3, "25-1": 400, "22-5": 2, "15-1": 30, "20-1": 36, "22-1": 36, "28-1": 1, "3-5": 3, "29-1": 5, "29-5": 3, "26-1": 279, "27-1": 29, "4-1": 8, "7-1": 28, "13-1": 8}</script><script id="initial-lines" type="application/json">[]</script><script id="parties-data" type="application/json">{"SITE": ["NACIN, Anantapur", "Dr Reddys, Vizag", "Siri Filling Station, Nellore", "Laurus Labs Unit-2, Vizag", "Master Minds, Guntur", "BARC, Vizag"], "TECH": ["Apparao", "Ramu", "Srinuvas"], "OTHER": []}</script>
+
+</main>
+<script src="../../static/vendor/tabler.min.js"></script>
+<script src="../../static/vendor/tom-select.complete.min.js"></script>
+<script src="../../static/js/app.js"></script>
+
+<script src="../../static/js/master-select.js"></script>
+<script src="../../static/js/entry-form.js"></script>
+<script src="mock.js"></script></body>
+</html>

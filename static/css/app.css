@@ -637,3 +637,20 @@ td .pill-low { margin-right: 6px; }
 /* a long pick list (pieces in store to add) scrolls inside its card instead of stretching the page */
 .b-scroll { max-height: 440px; overflow: auto; }
 .b-scroll thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+
+/* Stock OUT / Transfer / Adjust: the location list shows the stock of the chosen item(s) (static/js/entry-form.js) */
+.ls-opt { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ls-r { text-align: right; white-space: nowrap; }
+.ls-n { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ls-n.zero, .ls-sub .zero { color: var(--muted); font-weight: 400; }
+.ls-cap { display: block; font-size: var(--s1); color: var(--muted); }
+.ls-sub { display: block; font-size: var(--s1); color: var(--muted); margin-top: 2px; }
+.ls-sub b { font-weight: 600; color: var(--ink); }
+.ls-sub > span { white-space: nowrap; } /* an item code never breaks in the middle */
+.ts-dropdown .option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.ls-item { display: flex; align-items: baseline; gap: 10px; width: 100%; }
+.ls-tag { margin-left: auto; font-size: var(--s1); }
+.ls-tag .ls-cap { display: none; }
+#entry-form:not([data-mode="in"]) #id_location + .ts-wrapper .ts-dropdown { min-width: min(26rem, calc(100vw - 32px)); }
+#entry-form:not([data-mode="in"]) #id_location + .ts-wrapper .ts-dropdown-content { max-height: 360px; }
+@media (max-width: 600px) { #entry-form:not([data-mode="in"]) #id_location + .ts-wrapper .ts-dropdown { min-width: 0; } } /* phones: the field width */

@@ -1,0 +1,25 @@
+/* Mock-only styles: the banner, and the location list with stock numbers. */
+.mock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; background: #fde68a; color: #1c1917; font-size: 13px; }
+.mock-bar b { text-transform: uppercase; letter-spacing: .04em; }
+.mock-bar nav { display: flex; gap: 6px; margin-left: auto; }
+.mock-bar a { color: inherit; padding: 4px 10px; border-radius: 999px; border: 1px solid #1c191733; text-decoration: none; }
+.mock-bar a.on { background: #1c1917; color: #fde68a; }
+.mock-bar .cmp { font-weight: 600; }
+.mock-note { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: #1c1917; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; transition: .2s; pointer-events: none; }
+.mock-note.show { opacity: 1; transform: translate(-50%, 0); }
+
+.ls-opt { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ls-r { text-align: right; white-space: nowrap; }
+.ls-n { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ls-n.zero, .ls-sub .zero { color: var(--muted, #78716c); font-weight: 400; }
+.ls-cap { display: block; font-size: 13px; color: var(--muted, #78716c); }
+.ls-sub { display: block; font-size: 13px; color: var(--muted, #78716c); margin-top: 2px; }
+.ls-sub b { font-weight: 600; color: var(--ink, #1c1917); }
+.ts-dropdown .option[aria-disabled="true"], .ts-dropdown .option.disabled { opacity: .45; cursor: not-allowed; }
+.ls-item { display: flex; align-items: baseline; gap: 10px; width: 100%; }
+.ls-tag { margin-left: auto; font-size: 13px; }
+.ls-tag .ls-cap { display: none; }
+#id_location + .ts-wrapper .ts-dropdown { min-width: min(26rem, calc(100vw - 32px)); }
+#id_location + .ts-wrapper .ts-dropdown-content { max-height: 360px; }
+.ls-sub > span { white-space: nowrap; } /* an item code never breaks in the middle */
+@media (max-width: 600px) { #id_location + .ts-wrapper .ts-dropdown { min-width: 0; } } /* phones: the field width */

@@ -15,8 +15,9 @@
   const lookKey = s => norm(s).replace(/O/g, "0").replace(/I/g, "1")
     .replace(/(^|[^A-Z0-9])0+([0-9]+)(?=[^A-Z0-9]|$)/g, "$1$2").replace(/[^A-Z0-9]/g, "");
   const locSelect = $("id_location");
-  const have = id => balances[`${id}-${locSelect.value}`] || 0;
-  const locName = () => locSelect.options[locSelect.selectedIndex].text;
+  const qtyAt = (id, loc) => balances[`${id}-${loc}`] || 0;
+  const have = id => qtyAt(id, locSelect.value);
+  const locName = () => locSelect.value ? locSelect.options[locSelect.selectedIndex].text : "";
   const option = i => ({ ...i, value: String(i.id), hay: norm([i.code, ...i.aliases, i.desc, i.cat, i.type, i.company].join(" ")) });
   const rows = [];
 
@@ -91,7 +92,13 @@
         if (expected) expected.value = "";
       } else {
         const n = have(it.id);
-        if (mode === "adj") row.tr.querySelector(".expected").value = n; // the server refuses the count if this changed
+        if (mode === "adj") row.tr.querySelector(".expected").value = locSelect.value ? n : ""; // the server refuses the count if this changed
+        if (!locSelect.value) { // nothing to compare against yet; the quantity is checked once a location is chosen
+          avail.innerHTML = `<span class="text-secondary small">Choose a location first</span>`;
+          const diff = row.tr.querySelector(".diff");
+          if (diff) diff.textContent = "";
+          return summary();
+        }
         avail.innerHTML = `<b>${n}</b> ${esc(unit)} <span class="text-secondary d-block small">at ${esc(locName())}</span>`;
         if (mode === "adj") {
           const counted = row.qty.value === "" ? null : Number(row.qty.value), d = counted === null ? null : counted - n;
@@ -109,6 +116,7 @@
     const totals = {}, chosen = rows.filter(r => r.ts.getValue());
     if (mode !== "adj") for (const r of chosen) { const it = items.get(r.ts.getValue()), v = Number(r.qty.value); if (it && v > 0) totals[it.unit] = (totals[it.unit] || 0) + v; }
     const parts = Object.entries(totals).map(([u, q]) => `${q} ${u}`);
+    if (locList) locList.refresh();
     $("lines-summary").textContent = chosen.length ? `${chosen.length} item${chosen.length > 1 ? "s" : ""}${parts.length ? " · " + parts.join(" · ") : ""}` : "";
     fillSummary(chosen.length, parts);
   }
@@ -152,6 +160,57 @@
   form.querySelectorAll("input[name=subtype]").forEach(r => r.addEventListener("change", subtypeChanged));
   subtypeChanged();
 
+  // OUT / Transfer / Adjust: the location list shows how much of the chosen item(s) each location holds,
+  // locations with stock first. OUT and Transfer grey out a location that has none (Adjust keeps every
+  // location open: a count may find stock the system doesn't know about). Display only; the server checks.
+  const locList = mode === "in" ? null : (() => {
+    const hint = locSelect.closest(".fld").querySelector(".hint");
+    const chosenIds = () => [...new Set(rows.map(r => r.ts.getValue()).filter(v => items.has(v)))];
+    function info(loc) {
+      const ids = chosenIds();
+      if (!ids.length || !loc) return null;
+      const per = ids.map(id => ({ code: items.get(id).code, unit: items.get(id).unit, n: qtyAt(id, loc) }));
+      return { per, have: per.filter(p => p.n > 0).length, total: per.length };
+    }
+    const blocked = loc => { const i = info(loc); return mode !== "adj" && !!i && i.have === 0; };
+    const rank = loc => { const i = info(loc); return !i ? 0 : i.have === i.total ? 2 : i.have ? 1 : 0; };
+    function right(i) {
+      if (!i) return "";
+      if (i.total === 1) {
+        const p = i.per[0];
+        if (mode === "adj") return `<span class="ls-n">${p.n} ${esc(p.unit)}</span><span class="ls-cap">on the system</span>`;
+        return p.n ? `<span class="ls-n">${p.n} ${esc(p.unit)}</span>` : `<span class="ls-n zero">0 ${esc(p.unit)}</span><span class="ls-cap">none here</span>`;
+      }
+      const head = i.have === i.total ? `has all ${i.total}` : i.have ? `${i.have} of ${i.total} items` : "none of them";
+      return `<span class="ls-n${i.have ? "" : " zero"}">${head}</span>`;
+    }
+    function sub(i) {
+      if (!i || i.total === 1) return "";
+      return `<span class="ls-sub">${i.per.map(p => `<span class="${p.n ? "" : "zero"}">${esc(p.code)} <b>${p.n}</b></span>`).join(" · ")}</span>`;
+    }
+    const ts = new TomSelect(locSelect, {
+      create: false, maxOptions: null, allowEmptyOption: false, placeholder: "Choose…",
+      sortField: [{ field: "rank", direction: "desc" }, { field: "$order" }], // stock first, then the usual order
+      render: {
+        option: d => { const i = info(d.value); return `<div class="ls-opt"><div><span>${esc(d.text)}</span>${sub(i)}</div><div class="ls-r">${right(i)}</div></div>`; },
+        item: d => { const i = info(d.value); return `<div class="ls-item">${esc(d.text)}${i ? `<span class="ls-tag">${right(i)}</span>` : ""}</div>`; },
+        no_results: () => `<div class="no-results">No matching location.</div>`,
+      },
+    });
+    let last = null; // redraw only when the chosen items or the location change
+    function refresh() {
+      const ids = chosenIds(), loc = locSelect.value, sig = ids.join(",") + "|" + loc;
+      if (sig === last) return;
+      last = sig;
+      Object.keys(ts.options).forEach(v => ts.updateOption(v, { ...ts.options[v], rank: rank(v), disabled: blocked(v) }));
+      ts.clearCache(); ts.refreshItems(); if (ts.isOpen) ts.refreshOptions(false);
+      const what = ids.length === 1 ? items.get(ids[0]).code : `the ${ids.length} items below`;
+      if (!ids.length) hint.textContent = "Required. Pick the item below to see how much each location has.";
+      else if (loc && blocked(loc)) hint.innerHTML = `<span class="text-danger">${esc(locName())} has none of ${esc(what)}. Choose another location.</span>`;
+      else hint.textContent = `Required. Numbers are for ${what}.${mode === "adj" ? " Every location stays open: a count may find stock the system doesn't know about." : " Greyed locations have none."}`;
+    }
+    return { refresh };
+  })();
   locSelect.addEventListener("change", () => rows.forEach(refresh));
   $("add-line").onclick = () => addRow({}, true);
   const initial = data("initial-lines");

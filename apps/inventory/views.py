@@ -243,7 +243,8 @@ def movements(request):
     rows = selectors.movement_rows(f)
     sorters = {
         "date": lambda r: -r["n"],
-        "added": lambda r: (r["entry"].created_at, -r["n"]),  # when it was typed in, not the entry's own date
+        # when it was typed in, not the entry's own date; the id breaks a tie (two saves in one clock tick)
+        "added": lambda r: (r["entry"].created_at, r["entry"].pk, -r["n"]),
         "no": lambda r: r["entry"].number,
         "kind": lambda r: r["entry"].kind,
         "code": lambda r: r["line"].item.code,

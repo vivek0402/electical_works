@@ -41,3 +41,7 @@ Read at the start of every session. Each entry: the pattern I got wrong, then th
 ## 2026-11-14 — "Elevate the design" answered with a tidy-up
 - **Pattern:** Asked to elevate the frontend, I kept the existing layout, palette and components and only tightened type sizes, card borders and icons. I treated DESIGN.md as a fence and never asked how far the redesign could go. The user: "This isn't major changes."
 - **Rule:** "Elevate", "redesign" or "modernise" means a change someone sees in the first second, not a clean-up. Before mocking, settle what may change (layout and navigation, colour, typeface, density), then show 2–3 visibly different directions on the same screen next to today's screen. If the before and after look alike at thumbnail size, it is not done. DESIGN.md records past choices; a redesign request reopens them.
+
+## 2026-12-03 — "at Choose…" shown as a location name
+- **Pattern:** The Available cell on Stock OUT / Transfer / Adjust read the selected option's text, so before a location was chosen it showed "0 NOS at Choose…" (and could flag "Only 0 available"). The user spotted it during the demo rehearsal.
+- **Rule:** Never display a placeholder option ("Choose…", "All …") as if it were a value. When a field a number depends on is still empty, say what to do ("Choose a location first") and skip checks that need it.
