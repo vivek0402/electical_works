@@ -223,10 +223,17 @@ def run(page):
     expect(page.locator("#sum-where")).to_have_text("Choose a location")
     expect(page.locator("#lines .avail").first).to_have_text("")
     pick_item(page, NEW)
-    expect(page.locator("#lines .avail").first).to_have_text("Choose the location below")  # not "at Choose…"
-    ts_pick(page, "id_location", "Vizag Office")  # the list shows the item's stock beside each location
+    # before a location is chosen: where the item is, and a tip that offers (never preselects) a location
+    expect(page.locator("#lines .avail").first).to_contain_text("Vizag Office 5")
+    expect(page.locator(".loc-tip")).to_contain_text(f"Only Vizag Office has {NEW}")
+    expect(page.locator("#sum-where")).to_have_text("Choose a location")
+    page.locator(".loc-tip button").click()
     expect(page.locator("#sum-where")).to_have_text("Vizag Office")
+    expect(page.locator(".loc-tip")).to_be_hidden()
     expect(page.locator("#id_location + .ts-wrapper .ls-tag")).to_have_text("5 NOS")
+    page.locator(".qty-all").first.click()  # "All 5" fills in what the location has
+    expect(page.locator("input[name=line_qty]").first).to_have_value("5")
+    ts_pick(page, "id_location", "Vizag Office")  # the list itself still works
     page.locator("input[name=line_qty]").first.fill("99")
     expect(page.locator(".err").first).to_contain_text("Only 5 NOS available")
     page.click("button.btn-out[type=submit]")

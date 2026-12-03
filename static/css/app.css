@@ -654,3 +654,19 @@ td .pill-low { margin-right: 6px; }
 #entry-form:not([data-mode="in"]) #id_location + .ts-wrapper .ts-dropdown { min-width: min(26rem, calc(100vw - 32px)); }
 #entry-form:not([data-mode="in"]) #id_location + .ts-wrapper .ts-dropdown-content { max-height: 360px; }
 @media (max-width: 600px) { #entry-form:not([data-mode="in"]) #id_location + .ts-wrapper .ts-dropdown { min-width: 0; } } /* phones: the field width */
+/* Stock OUT / Transfer: stock in the item search, the Available column before a location is chosen,
+   the location tip and the "All" quantity button (static/js/entry-form.js) */
+.opt-stock { display: block; font-size: var(--s1); color: var(--muted); margin-top: 2px; }
+.opt-stock b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.opt-stock.none { font-style: italic; }
+.av-where { display: block; font-size: var(--s1); color: var(--muted); }
+.av-where > span { white-space: nowrap; }
+.loc-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #e8f1fc; color: var(--ink); font-size: var(--s1); }
+.loc-tip[hidden] { display: none; }
+.loc-tip .ti { color: #2a78d6; font-size: var(--s3); align-self: flex-start; }
+.loc-tip > span { flex: 1 1 0; min-width: 10rem; } /* long text wraps beside the bulb; the button drops below when needed */
+.loc-tip button { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid #2a78d6; background: #fff; color: #1d5fae; font-weight: 600; font-size: var(--s1); }
+.loc-tip button:hover, .loc-tip button:focus-visible { background: #2a78d6; color: #fff; }
+.qty-all { display: inline-block; margin-top: 6px; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); font-size: var(--s1); font-weight: 600; }
+.qty-all[hidden] { display: none; }
+.qty-all:hover, .qty-all:focus-visible { border-color: var(--ink); }

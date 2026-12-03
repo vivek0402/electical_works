@@ -18,12 +18,22 @@
   const qtyAt = (id, loc) => balances[`${id}-${loc}`] || 0;
   const have = id => qtyAt(id, locSelect.value);
   const locName = () => locSelect.value ? locSelect.options[locSelect.selectedIndex].text : "";
+  // OUT and Transfer take stock from a location: the item search, the Available column, a location tip and an
+  // "All" button show what is in stock where (display only; the server checks every quantity again).
+  const issuing = mode === "out" || mode === "trf";
+  const locs = [...locSelect.options].filter(o => o.value).map(o => ({ id: o.value, name: o.text }));
+  const spread = id => locs.map(l => ({ ...l, n: qtyAt(id, l.id) })).filter(l => l.n > 0).sort((a, b) => b.n - a.n);
+  const total = id => spread(id).reduce((t, l) => t + l.n, 0);
+  const whereText = (id, max) => {
+    const all = spread(id), shown = all.slice(0, max).map(l => `<span>${esc(l.name)} ${l.n}</span>`);
+    return shown.join(" · ") + (all.length > max ? ` · +${all.length - max} more` : "");
+  };
   const option = i => ({ ...i, value: String(i.id), hay: norm([i.code, ...i.aliases, i.desc, i.cat, i.type, i.company].join(" ")) });
   const rows = [];
 
   function picker(select, row) {
     return new TomSelect(select, {
-      options: [...items.values()].map(option), valueField: "value", labelField: "code", maxOptions: 60,
+      options: [...items.values()].map(i => ({ ...option(i), disabled: issuing && !total(i.id) })), valueField: "value", labelField: "code", maxOptions: 60,
       closeAfterSelect: true, openOnFocus: false, placeholder: "Type code, old spelling or description…",
       score(search) { // text anywhere, or a look-alike code (O/0, I/1, hyphens, leading zeros)
         const t = norm(search), k = lookKey(search);
@@ -31,7 +41,7 @@
       },
       create: mode === "in" ? (input, done) => openNewItem(norm(input), done) : false,
       render: {
-        option: d => `<div><span class="opt-code">${esc(d.code)}</span><span class="opt-meta">${esc(d.type)} · ${esc(d.desc)}${d.cat && d.cat !== d.code ? ` · for ${esc(d.cat)}` : ""} · ${esc(d.company)}</span></div>`,
+        option: d => `<div><span class="opt-code">${esc(d.code)}</span><span class="opt-meta">${esc(d.type)} · ${esc(d.desc)}${d.cat && d.cat !== d.code ? ` · for ${esc(d.cat)}` : ""} · ${esc(d.company)}</span>${issuing ? stockLine(d) : ""}</div>`,
         item: d => `<div>${esc(d.code)}</div>`,
         option_create: d => `<div class="create">＋ Create new item <b>${esc(norm(d.input))}</b>…</div>`,
         no_results: () => `<div class="no-results">No matching item${mode === "in" ? " (type the full code to create it)" : ""}.</div>`,
@@ -40,9 +50,15 @@
     });
   }
 
+  function stockLine(d) {
+    const t = total(d.value);
+    return t ? `<span class="opt-stock"><b>${t} ${esc(d.unit)}</b> in stock · ${whereText(d.value, 3)}</span>`
+             : `<span class="opt-stock none">None in stock anywhere</span>`;
+  }
+
   function qtyCell(label, min) {
     return `<td data-label="${label}" style="min-width:9rem"><div class="input-group"><input type="number" name="line_qty" class="form-control qty" min="${min}" max="1000000" step="1"
-      inputmode="numeric" placeholder="0" aria-label="${label}"><span class="input-group-text u">—</span></div><div class="invalid-feedback d-block err"></div></td>`;
+      inputmode="numeric" placeholder="0" aria-label="${label}"><span class="input-group-text u">—</span></div>${issuing ? `<button type="button" class="qty-all" hidden></button>` : ""}<div class="invalid-feedback d-block err"></div></td>`;
   }
 
   function addRow(init = {}, focus = false) {
@@ -60,6 +76,8 @@
     row.ts = picker(tr.querySelector("select"), row);
     row.qty = tr.querySelector(".qty");
     row.qty.addEventListener("input", () => refresh(row));
+    row.all = tr.querySelector(".qty-all");
+    if (row.all) row.all.onclick = () => { row.qty.value = row.all.dataset.n; refresh(row); row.qty.focus(); };
     tr.querySelector(".remove").onclick = () => removeRow(row);
     rows.push(row);
     if (init.item && items.has(String(init.item))) row.ts.setValue(String(init.item), true);
@@ -83,6 +101,11 @@
     const err = row.tr.querySelector(".err");
     err.textContent = ""; row.qty.classList.remove("is-invalid");
     const avail = row.tr.querySelector(".avail:not(.diff)");
+    const n = it ? have(it.id) : 0;
+    if (row.all) { // "All 36": fill in everything the chosen location has
+      row.all.hidden = !(it && locSelect.value && n > 0);
+      row.all.dataset.n = n; row.all.textContent = `All ${n}`;
+    }
     if (avail) {
       if (!it) {
         avail.textContent = "";
@@ -91,10 +114,12 @@
         const expected = row.tr.querySelector(".expected");
         if (expected) expected.value = "";
       } else {
-        const n = have(it.id);
         if (mode === "adj") row.tr.querySelector(".expected").value = locSelect.value ? n : ""; // the server refuses the count if this changed
         if (!locSelect.value) { // nothing to compare against yet; the quantity is checked once a location is chosen
-          avail.innerHTML = `<span class="text-secondary small">Choose the location below</span>`;
+          const t = issuing ? total(it.id) : 0;
+          avail.innerHTML = !issuing ? `<span class="text-secondary small">Choose the location below</span>`
+            : t ? `<b>${t}</b> ${esc(unit)} <span class="av-where">${whereText(it.id, 2)}</span>`
+            : `<b class="text-secondary">0</b> ${esc(unit)} <span class="av-where">none in stock</span>`;
           const diff = row.tr.querySelector(".diff");
           if (diff) diff.textContent = "";
           return summary();
@@ -165,6 +190,9 @@
   // location open: a count may find stock the system doesn't know about). Display only; the server checks.
   const locList = mode === "in" ? null : (() => {
     const hint = locSelect.closest(".fld").querySelector(".hint");
+    const tip = document.createElement("div"); // OUT / Transfer: which location has the items, one click to use it
+    tip.className = "loc-tip"; tip.hidden = true; tip.setAttribute("aria-live", "polite");
+    if (issuing) locSelect.closest(".fld").append(tip);
     const chosenIds = () => [...new Set(rows.map(r => r.ts.getValue()).filter(v => items.has(v)))];
     function info(loc) {
       const ids = chosenIds();
@@ -176,7 +204,7 @@
     // Sort keys: locations holding every chosen item first, then those holding more of them, then the most stock.
     const rank = loc => { const i = info(loc); return !i ? 0 : i.have === i.total ? 2 : i.have ? 1 : 0; };
     const held = loc => { const i = info(loc); return i ? i.have : 0; };
-    const total = loc => { const i = info(loc); return i ? i.per.reduce((t, p) => t + p.n, 0) : 0; };
+    const sumAt = loc => { const i = info(loc); return i ? i.per.reduce((t, p) => t + p.n, 0) : 0; };
     function right(i) {
       if (!i) return "";
       if (i.total === 1) {
@@ -205,12 +233,37 @@
       const ids = chosenIds(), loc = locSelect.value, sig = ids.join(",") + "|" + loc;
       if (sig === last) return;
       last = sig;
-      Object.keys(ts.options).forEach(v => ts.updateOption(v, { ...ts.options[v], rank: rank(v), held: held(v), total: total(v), disabled: blocked(v) }));
+      Object.keys(ts.options).forEach(v => ts.updateOption(v, { ...ts.options[v], rank: rank(v), held: held(v), total: sumAt(v), disabled: blocked(v) }));
       ts.clearCache(); ts.refreshItems(); if (ts.isOpen) ts.refreshOptions(false);
       const what = ids.length === 1 ? items.get(ids[0]).code : `the ${ids.length} items above`;
       if (!ids.length) hint.textContent = "Required. Pick the item above to see how much each location has.";
       else if (loc && blocked(loc)) hint.innerHTML = `<span class="text-danger">${esc(locName())} has none of ${esc(what)}. Choose another location.</span>`;
       else hint.textContent = `Required. Numbers are for ${what}.${mode === "adj" ? " Every location stays open: a count may find stock the system doesn't know about." : " Greyed locations have none."}`;
+      if (issuing) showTip(ids, loc);
+    }
+    // Nothing is chosen for the user (no preselected location): the tip only offers one, with a button.
+    function showTip(ids, loc) {
+      tip.hidden = !!loc || !ids.length;
+      if (tip.hidden) return;
+      const ranked = locs.map(l => ({ ...l, held: held(l.id), sum: sumAt(l.id) })).filter(l => l.held)
+        .sort((a, b) => b.held - a.held || b.sum - a.sum);
+      const full = ranked.filter(l => l.held === ids.length), one = ids.length === 1 ? items.get(ids[0]) : null;
+      let text, offer = null;
+      if (full.length) {
+        offer = full[0];
+        const name = `<b>${esc(offer.name)}</b>`;
+        text = one ? (full.length === 1 ? `Only ${name} has ${esc(one.code)} (${offer.sum} ${esc(one.unit)}).` : `${name} has the most ${esc(one.code)} (${offer.sum} ${esc(one.unit)}).`)
+          : full.length === 1 ? `Only ${name} has all ${ids.length} items.` : `${full.length} locations have all ${ids.length} items; ${name} has the most.`;
+      } else if (ranked.length) {
+        offer = ranked[0];
+        text = `No single location has all ${ids.length} items. <b>${esc(offer.name)}</b> has ${offer.held} of them; ${mode === "trf" ? "move the rest in another transfer" : "issue the rest in another Stock OUT"}.`;
+      } else {
+        text = ids.length === 1 ? "This item is not in stock anywhere." : "None of these items is in stock anywhere.";
+      }
+      tip.innerHTML = `<i class="ti ti-bulb" aria-hidden="true"></i><span>${text}</span>`
+        + (offer ? `<button type="button" data-loc="${esc(offer.id)}">Use ${esc(offer.name)}</button>` : "");
+      const use = tip.querySelector("button");
+      if (use) use.onclick = () => ts.setValue(use.dataset.loc);
     }
     return { refresh };
   })();
