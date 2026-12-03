@@ -5,8 +5,8 @@
 {% block content %}
 <form method="post" id="entry-form" novalidate data-mode="{{ mode }}" class="b-form">{% csrf_token %}<input type="hidden" name="entry_token" value="{{ token }}">
   <div class="b-steps">
-    {# Stock IN starts with the supplier. OUT, Transfer and Adjust start with the items, so the location list
-       can show how much of them each location holds (static/js/entry-form.js). #}
+    {% comment %}Stock IN starts with the supplier. OUT, Transfer and Adjust start with the items, so the location
+       list can show how much of them each location holds (static/js/entry-form.js).{% endcomment %}
     {% if mode == "in" %}{% include "inventory/_entry_who.html" with n=1 %}{% include "inventory/_entry_where.html" with n=2 %}{% include "inventory/_entry_lines.html" with n=3 %}
     {% elif mode == "out" %}{% include "inventory/_entry_lines.html" with n=1 %}{% include "inventory/_entry_where.html" with n=2 %}{% include "inventory/_entry_who.html" with n=3 %}
     {% else %}{% include "inventory/_entry_lines.html" with n=1 %}{% include "inventory/_entry_who.html" with n=2 %}{% include "inventory/_entry_where.html" with n=3 %}{% endif %}

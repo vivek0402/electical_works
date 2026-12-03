@@ -1,0 +1,24 @@
+/* Mock-only: banner, plus the four Stock OUT helpers. */
+.mock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; background: #fde68a; color: #1c1917; font-size: 13px; }
+.mock-bar b { text-transform: uppercase; letter-spacing: .04em; }
+.mock-bar a { margin-left: auto; color: inherit; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid #1c191733; text-decoration: none; }
+.mock-note { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: #1c1917; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; transition: .2s; pointer-events: none; }
+.mock-note.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 1. stock in the item search */
+.opt-stock { display: block; font-size: var(--s1); color: var(--muted); margin-top: 2px; }
+.opt-stock b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.opt-stock.none { font-style: italic; }
+.lines-table .ts-dropdown .option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+/* 2. Available before a location is chosen */
+.av-total { font-weight: 600; font-variant-numeric: tabular-nums; }
+.av-where { display: block; font-size: var(--s1); color: var(--muted); }
+.av-where > span { white-space: nowrap; }
+/* 3. one-click location tip */
+.loc-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #e8f1fc; color: var(--ink); font-size: var(--s1); }
+.loc-tip .ti { color: #2a78d6; font-size: 18px; }
+.loc-tip button { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid #2a78d6; background: #fff; color: #1d5fae; font-weight: 600; font-size: var(--s1); }
+.loc-tip button:hover { background: #2a78d6; color: #fff; }
+/* 4. "All" quantity button */
+.qty-all { margin-top: 6px; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); font-size: var(--s1); font-weight: 600; }
+.qty-all:hover { border-color: var(--ink); }
