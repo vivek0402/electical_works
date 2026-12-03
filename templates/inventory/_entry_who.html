@@ -1,0 +1,19 @@
+{# Entry form section: who / where it came from (IN), who it goes to (OUT), from location (TRF / ADJ). #}
+    <section class="card b-card"><h2><span class="stepn">{{ n }}</span>{% if mode == "in" %}Where it came from{% elif mode == "out" %}Who it goes to{% elif mode == "trf" %}Where it moves from{% else %}Which location is counted{% endif %}</h2>
+      <div class="b-grid">
+      {% if subtypes %}<div class="fld wide"><span class="form-label required" id="subtype-label">{{ form.subtype.label }}</span><div><div class="form-selectgroup" role="radiogroup" aria-labelledby="subtype-label">
+        {% for value, label, ic in subtypes %}<label class="form-selectgroup-item">
+          <input type="radio" name="subtype" value="{{ value }}" class="form-selectgroup-input"{% if form.subtype.value == value %} checked{% endif %}>
+          <span class="form-selectgroup-label"><i class="ti ti-{{ ic }}" aria-hidden="true"></i> {{ label }}</span></label>{% endfor %}</div></div></div>{% endif %}
+      {% if mode == "in" %}
+        <div class="fld" data-show="SUPPLIER"><label class="form-label required" for="{{ form.company.id_for_label }}">Supplier / company</label>{{ form.company }}<span class="hint">Required. Type a new name to add it.</span></div>
+        <div class="fld" data-show="RETURN"><label class="form-label required" for="{{ form.party.id_for_label }}">Site / customer</label>{{ form.party }}</div>
+        <div class="fld"><label class="form-label" for="{{ form.ref.id_for_label }}">DC / bill no.</label>{{ form.ref }}</div>
+      {% elif mode == "out" %}
+        <div class="fld"><label class="form-label required" for="{{ form.party.id_for_label }}" id="party-label">Site / customer</label>{{ form.party }}</div>
+        <div class="fld"><label class="form-label" for="{{ form.ref.id_for_label }}">Job / reference no.</label>{{ form.ref }}</div>
+      {% else %}
+        <div class="fld"><label class="form-label required" for="{{ form.location.id_for_label }}">{% if mode == "adj" %}Location{% else %}From location{% endif %}</label>{{ form.location }}<span class="hint">Required.</span></div>
+      {% endif %}
+      <div class="fld"><label class="form-label required" for="{{ form.entry_date.id_for_label }}">Date</label>{{ form.entry_date }}</div>
+      </div></section>

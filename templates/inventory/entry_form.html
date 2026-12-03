@@ -5,41 +5,11 @@
 {% block content %}
 <form method="post" id="entry-form" novalidate data-mode="{{ mode }}" class="b-form">{% csrf_token %}<input type="hidden" name="entry_token" value="{{ token }}">
   <div class="b-steps">
-    <section class="card b-card"><h2><span class="stepn">1</span>{% if mode == "in" %}Where it came from{% elif mode == "out" %}Who it goes to{% elif mode == "trf" %}Where it moves from{% else %}Which location is counted{% endif %}</h2>
-      <div class="b-grid">
-      {% if subtypes %}<div class="fld wide"><span class="form-label required" id="subtype-label">{{ form.subtype.label }}</span><div><div class="form-selectgroup" role="radiogroup" aria-labelledby="subtype-label">
-        {% for value, label, ic in subtypes %}<label class="form-selectgroup-item">
-          <input type="radio" name="subtype" value="{{ value }}" class="form-selectgroup-input"{% if form.subtype.value == value %} checked{% endif %}>
-          <span class="form-selectgroup-label"><i class="ti ti-{{ ic }}" aria-hidden="true"></i> {{ label }}</span></label>{% endfor %}</div></div></div>{% endif %}
-      {% if mode == "in" %}
-        <div class="fld" data-show="SUPPLIER"><label class="form-label required" for="{{ form.company.id_for_label }}">Supplier / company</label>{{ form.company }}<span class="hint">Required. Type a new name to add it.</span></div>
-        <div class="fld" data-show="RETURN"><label class="form-label required" for="{{ form.party.id_for_label }}">Site / customer</label>{{ form.party }}</div>
-        <div class="fld"><label class="form-label" for="{{ form.ref.id_for_label }}">DC / bill no.</label>{{ form.ref }}</div>
-      {% elif mode == "out" %}
-        <div class="fld"><label class="form-label required" for="{{ form.party.id_for_label }}" id="party-label">Site / customer</label>{{ form.party }}</div>
-        <div class="fld"><label class="form-label" for="{{ form.ref.id_for_label }}">Job / reference no.</label>{{ form.ref }}</div>
-      {% else %}
-        <div class="fld"><label class="form-label required" for="{{ form.location.id_for_label }}">{% if mode == "adj" %}Location{% else %}From location{% endif %}</label>{{ form.location }}<span class="hint">Required.</span></div>
-      {% endif %}
-      <div class="fld"><label class="form-label required" for="{{ form.entry_date.id_for_label }}">Date</label>{{ form.entry_date }}</div>
-      </div></section>
-    <section class="card b-card"><h2><span class="stepn">2</span>{% if mode == "in" %}Where it goes{% elif mode == "out" %}Where it comes from{% elif mode == "trf" %}Where it moves to{% else %}Why the count changes{% endif %}</h2>
-      <div class="b-grid">
-      {% if mode == "in" or mode == "out" %}
-        <div class="fld"><label class="form-label required" for="{{ form.location.id_for_label }}">{% if mode == "in" %}Into location{% else %}From location{% endif %}</label>{{ form.location }}<span class="hint">Required.{% if mode == "in" %} Type a new name to add it.{% endif %}</span></div>
-      {% elif mode == "trf" %}
-        <div class="fld"><label class="form-label required" for="{{ form.to_location.id_for_label }}">To location</label>{{ form.to_location }}<span class="hint">Required. Type a new name to add it.</span></div>
-      {% else %}
-        <div class="fld"><label class="form-label required" for="{{ form.reason.id_for_label }}">Reason</label>{{ form.reason }}</div>
-      {% endif %}
-      <div class="fld{% if mode == 'adj' %} wide2{% else %} wide2{% endif %}"><label class="form-label{% if mode == 'adj' %} required{% endif %}" for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}</div>
-      </div></section>
-    <section class="card b-card"><h2><span class="stepn">3</span>{% if mode == "in" %}What was received{% elif mode == "out" %}What was issued{% elif mode == "trf" %}What was moved{% else %}What was counted{% endif %}</h2>
-      <div class="lines-wrap"><table class="table table-vcenter lines-table mb-0"><thead><tr><th class="w-1">#</th><th>Item</th>
-      {% if mode == "in" %}<th>Quantity</th><th>Batch code</th><th>PKD (packed)</th>{% elif mode == "adj" %}<th>System qty</th><th>Counted qty</th><th>Difference</th>{% else %}<th>Available</th><th>Quantity</th>{% endif %}<th></th></tr></thead>
-      <tbody id="lines"></tbody></table></div>
-      <button type="button" class="add" id="add-line"><i class="ti ti-plus" aria-hidden="true"></i> Add another item</button>
-      <p id="lines-summary" class="cap" style="margin:12px 0 0"></p></section>
+    {# Stock IN starts with the supplier. OUT, Transfer and Adjust start with the items, so the location list
+       can show how much of them each location holds (static/js/entry-form.js). #}
+    {% if mode == "in" %}{% include "inventory/_entry_who.html" with n=1 %}{% include "inventory/_entry_where.html" with n=2 %}{% include "inventory/_entry_lines.html" with n=3 %}
+    {% elif mode == "out" %}{% include "inventory/_entry_lines.html" with n=1 %}{% include "inventory/_entry_where.html" with n=2 %}{% include "inventory/_entry_who.html" with n=3 %}
+    {% else %}{% include "inventory/_entry_lines.html" with n=1 %}{% include "inventory/_entry_who.html" with n=2 %}{% include "inventory/_entry_where.html" with n=3 %}{% endif %}
     <div id="form-error" tabindex="-1" aria-live="polite">{% if error %}<div class="alert alert-danger" role="alert"><div class="d-flex gap-2"><i class="ti ti-alert-circle" aria-hidden="true"></i><div>{{ error }}</div></div></div>{% endif %}</div>
   </div>
   <aside class="card b-card b-summary" aria-label="Summary"><h2>Summary</h2>
@@ -50,8 +20,8 @@
         <div><dt>From</dt><dd id="sum-who" class="need" data-need="Choose a supplier">Choose a supplier</dd></div>
         <div><dt>Into</dt><dd id="sum-where" class="need" data-need="Choose a location">Choose a location</dd></div>
       {% elif mode == "out" %}
-        <div><dt>To</dt><dd id="sum-who" class="need" data-need="Enter who it goes to">Enter who it goes to</dd></div>
         <div><dt>From</dt><dd id="sum-where" class="need" data-need="Choose a location">Choose a location</dd></div>
+        <div><dt>To</dt><dd id="sum-who" class="need" data-need="Enter who it goes to">Enter who it goes to</dd></div>
       {% elif mode == "trf" %}
         <div><dt>From</dt><dd id="sum-where" class="need" data-need="Choose a location">Choose a location</dd></div>
         <div><dt>To</dt><dd id="sum-who" class="need" data-need="Choose a location">Choose a location</dd></div>

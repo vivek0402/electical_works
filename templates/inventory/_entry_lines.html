@@ -1,0 +1,7 @@
+{# Entry form section: the item lines (static/js/entry-form.js fills #lines). #}
+    <section class="card b-card"><h2><span class="stepn">{{ n }}</span>{% if mode == "in" %}What was received{% elif mode == "out" %}What was issued{% elif mode == "trf" %}What was moved{% else %}What was counted{% endif %}</h2>
+      <div class="lines-wrap"><table class="table table-vcenter lines-table mb-0"><thead><tr><th class="w-1">#</th><th>Item</th>
+      {% if mode == "in" %}<th>Quantity</th><th>Batch code</th><th>PKD (packed)</th>{% elif mode == "adj" %}<th>System qty</th><th>Counted qty</th><th>Difference</th>{% else %}<th>Available</th><th>Quantity</th>{% endif %}<th></th></tr></thead>
+      <tbody id="lines"></tbody></table></div>
+      <button type="button" class="add" id="add-line"><i class="ti ti-plus" aria-hidden="true"></i> Add another item</button>
+      <p id="lines-summary" class="cap" style="margin:12px 0 0"></p></section>

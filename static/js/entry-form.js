@@ -94,7 +94,7 @@
         const n = have(it.id);
         if (mode === "adj") row.tr.querySelector(".expected").value = locSelect.value ? n : ""; // the server refuses the count if this changed
         if (!locSelect.value) { // nothing to compare against yet; the quantity is checked once a location is chosen
-          avail.innerHTML = `<span class="text-secondary small">Choose a location first</span>`;
+          avail.innerHTML = `<span class="text-secondary small">Choose the location below</span>`;
           const diff = row.tr.querySelector(".diff");
           if (diff) diff.textContent = "";
           return summary();
@@ -161,7 +161,7 @@
   subtypeChanged();
 
   // OUT / Transfer / Adjust: the location list shows how much of the chosen item(s) each location holds,
-  // locations with stock first. OUT and Transfer grey out a location that has none (Adjust keeps every
+  // most stock first. OUT and Transfer grey out a location that has none (Adjust keeps every
   // location open: a count may find stock the system doesn't know about). Display only; the server checks.
   const locList = mode === "in" ? null : (() => {
     const hint = locSelect.closest(".fld").querySelector(".hint");
@@ -173,7 +173,10 @@
       return { per, have: per.filter(p => p.n > 0).length, total: per.length };
     }
     const blocked = loc => { const i = info(loc); return mode !== "adj" && !!i && i.have === 0; };
+    // Sort keys: locations holding every chosen item first, then those holding more of them, then the most stock.
     const rank = loc => { const i = info(loc); return !i ? 0 : i.have === i.total ? 2 : i.have ? 1 : 0; };
+    const held = loc => { const i = info(loc); return i ? i.have : 0; };
+    const total = loc => { const i = info(loc); return i ? i.per.reduce((t, p) => t + p.n, 0) : 0; };
     function right(i) {
       if (!i) return "";
       if (i.total === 1) {
@@ -190,7 +193,7 @@
     }
     const ts = new TomSelect(locSelect, {
       create: false, maxOptions: null, allowEmptyOption: false, placeholder: "Choose…",
-      sortField: [{ field: "rank", direction: "desc" }, { field: "$order" }], // stock first, then the usual order
+      sortField: [{ field: "rank", direction: "desc" }, { field: "held", direction: "desc" }, { field: "total", direction: "desc" }, { field: "$order" }],
       render: {
         option: d => { const i = info(d.value); return `<div class="ls-opt"><div><span>${esc(d.text)}</span>${sub(i)}</div><div class="ls-r">${right(i)}</div></div>`; },
         item: d => { const i = info(d.value); return `<div class="ls-item">${esc(d.text)}${i ? `<span class="ls-tag">${right(i)}</span>` : ""}</div>`; },
@@ -202,10 +205,10 @@
       const ids = chosenIds(), loc = locSelect.value, sig = ids.join(",") + "|" + loc;
       if (sig === last) return;
       last = sig;
-      Object.keys(ts.options).forEach(v => ts.updateOption(v, { ...ts.options[v], rank: rank(v), disabled: blocked(v) }));
+      Object.keys(ts.options).forEach(v => ts.updateOption(v, { ...ts.options[v], rank: rank(v), held: held(v), total: total(v), disabled: blocked(v) }));
       ts.clearCache(); ts.refreshItems(); if (ts.isOpen) ts.refreshOptions(false);
-      const what = ids.length === 1 ? items.get(ids[0]).code : `the ${ids.length} items below`;
-      if (!ids.length) hint.textContent = "Required. Pick the item below to see how much each location has.";
+      const what = ids.length === 1 ? items.get(ids[0]).code : `the ${ids.length} items above`;
+      if (!ids.length) hint.textContent = "Required. Pick the item above to see how much each location has.";
       else if (loc && blocked(loc)) hint.innerHTML = `<span class="text-danger">${esc(locName())} has none of ${esc(what)}. Choose another location.</span>`;
       else hint.textContent = `Required. Numbers are for ${what}.${mode === "adj" ? " Every location stays open: a count may find stock the system doesn't know about." : " Greyed locations have none."}`;
     }

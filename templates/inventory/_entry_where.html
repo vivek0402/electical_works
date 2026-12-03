@@ -1,0 +1,12 @@
+{# Entry form section: location (IN / OUT), to location (TRF), reason (ADJ), with the note. #}
+    <section class="card b-card"><h2><span class="stepn">{{ n }}</span>{% if mode == "in" %}Where it goes{% elif mode == "out" %}Where it comes from{% elif mode == "trf" %}Where it moves to{% else %}Why the count changes{% endif %}</h2>
+      <div class="b-grid">
+      {% if mode == "in" or mode == "out" %}
+        <div class="fld"><label class="form-label required" for="{{ form.location.id_for_label }}">{% if mode == "in" %}Into location{% else %}From location{% endif %}</label>{{ form.location }}<span class="hint">Required.{% if mode == "in" %} Type a new name to add it.{% endif %}</span></div>
+      {% elif mode == "trf" %}
+        <div class="fld"><label class="form-label required" for="{{ form.to_location.id_for_label }}">To location</label>{{ form.to_location }}<span class="hint">Required. Type a new name to add it.</span></div>
+      {% else %}
+        <div class="fld"><label class="form-label required" for="{{ form.reason.id_for_label }}">Reason</label>{{ form.reason }}</div>
+      {% endif %}
+      <div class="fld{% if mode == 'adj' %} wide2{% else %} wide2{% endif %}"><label class="form-label{% if mode == 'adj' %} required{% endif %}" for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}</div>
+      </div></section>

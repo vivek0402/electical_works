@@ -223,7 +223,7 @@ def run(page):
     expect(page.locator("#sum-where")).to_have_text("Choose a location")
     expect(page.locator("#lines .avail").first).to_have_text("")
     pick_item(page, NEW)
-    expect(page.locator("#lines .avail").first).to_have_text("Choose a location first")  # not "at Choose…"
+    expect(page.locator("#lines .avail").first).to_have_text("Choose the location below")  # not "at Choose…"
     ts_pick(page, "id_location", "Vizag Office")  # the list shows the item's stock beside each location
     expect(page.locator("#sum-where")).to_have_text("Vizag Office")
     expect(page.locator("#id_location + .ts-wrapper .ls-tag")).to_have_text("5 NOS")
