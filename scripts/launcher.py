@@ -1,13 +1,17 @@
 """A small window that starts, resets and stops the whole demo (Postgres + Django) with buttons.
 
     uv run pythonw scripts/launcher.py      (start-demo.cmd does this: double-click it)
-    uv run python scripts/launcher.py --selftest   (no window: start, check the login page, stop)
+    uv run python scripts/launcher.py --selftest   (no window: start, check the login page, restart, stop)
 
 Opening it starts everything and opens the browser. Closing it stops everything.
+While it runs it watches the code (Python, templates, migrations): when a file changes it restarts the app
+by itself (running new migrations first), so a refresh in the browser shows the change. "Restart app" does
+the same on demand. CSS and JavaScript need no restart: a refresh is enough.
 Set DATABASE_URL (environment or .env) to use your own database: the local Postgres is then skipped
 and "Reset demo data" is disabled, because it wipes the database.
 """
 
+import contextlib
 import os
 import subprocess
 import sys
@@ -34,6 +38,8 @@ ENV = {
     "SEED_PASSWORD": PASSWORD,
     "PYTHONIOENCODING": "utf-8",
 }
+WATCH = ("apps", "config", "templates")  # what the running app loads once and keeps (code and templates)
+WATCH_SUFFIXES = {".py", ".html"}
 ENV_FILE = ROOT / ".env"
 OWN_DB = bool(os.environ.get("DATABASE_URL")) or (
     ENV_FILE.exists() and any(line.startswith("DATABASE_URL=") for line in ENV_FILE.read_text().splitlines())
@@ -119,6 +125,24 @@ class Demo:
         self.manage("shell", "-c", wipe)
         self.start()
 
+    def restart(self):
+        """Pick up changed code: stop the app, run any new migrations, start it again."""
+        self.log("Restarting the app…")
+        self.stop_server()
+        self.manage("migrate", "--noinput")
+        self.run_server()
+
+    @staticmethod
+    def code_stamp():
+        """Changes whenever a watched file is added, removed or saved."""
+        stamp = []
+        for top in WATCH:
+            for path in (ROOT / top).rglob("*"):
+                if path.suffix in WATCH_SUFFIXES and "__pycache__" not in path.parts:
+                    with contextlib.suppress(OSError):  # removed while scanning
+                        stamp.append((str(path), path.stat().st_mtime_ns))
+        return hash(tuple(sorted(stamp)))
+
     def stop(self):
         self.stop_server()
         if not OWN_DB:
@@ -130,6 +154,8 @@ def selftest():
     try:
         demo.start()
         print(f"login page up: {demo.up()}")
+        demo.restart()
+        print(f"after restart: {demo.up()}")
         return 0 if demo.up() else 1
     finally:
         demo.stop()
@@ -196,12 +222,40 @@ def gui():
             busy(True, "Resetting…")
             work(demo.reset, f"Running at {URL}")
 
+    def restart():
+        busy(True, "Restarting…")
+        work(demo.restart, f"Running at {URL}  (restarted {time.strftime('%H:%M')}: refresh the page)", False)
+
+    # Watch the code: a saved change restarts the app after a short pause (files are often saved in a batch).
+    state = {"stamp": None, "changed_at": None}
+
+    def watch():
+        if (
+            buttons["Restart app"]["state"] == "disabled"
+        ):  # starting, resetting or restarting: look again later
+            root.after(2000, watch)
+            return
+        threading.Thread(target=check_code, daemon=True).start()
+
+    def check_code():
+        stamp = demo.code_stamp()
+        if state["stamp"] is None or not demo.server:
+            state["stamp"] = stamp
+        elif stamp != state["stamp"]:
+            state["stamp"], state["changed_at"] = stamp, time.monotonic()
+        elif state["changed_at"] and time.monotonic() - state["changed_at"] > 1.5:
+            state["changed_at"] = None
+            log("Code changed.")
+            root.after(0, restart)
+        root.after(1000, watch)
+
     def quit_all():
         busy(True, "Stopping…")
         threading.Thread(target=lambda: (demo.stop(), root.after(0, root.destroy)), daemon=True).start()
 
     for label, command in [
         ("Open in browser", lambda: webbrowser.open(URL)),
+        ("Restart app", restart),
         ("Reset demo data…", reset),
         ("Stop and quit", quit_all),
     ]:
@@ -210,6 +264,7 @@ def gui():
     root.protocol("WM_DELETE_WINDOW", quit_all)
     status.set("Starting…")
     work(demo.start, f"Running at {URL}")
+    root.after(3000, watch)
     root.mainloop()
 
 
